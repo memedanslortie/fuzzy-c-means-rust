@@ -39,6 +39,22 @@ cargo run --release -- path/to/image.jpg # any other image
 Outputs go to `fcm_outputs/`, with file names that encode the parameters
 (`seg_<run>_k<clusters>_m<fuzziness>_eps<tolerance>_it<max_iter>.png`).
 
+## In the browser (WebAssembly)
+
+The algorithm lives in `src/lib.rs`; the command-line program (`src/main.rs`) and the
+WebAssembly build (`wasm/`) both use it. The browser build has no dependency beyond
+`ndarray` and no wasm-bindgen: it exports `start`, `step`, `centers` and `render`, so a
+page can run one iteration at a time and show the segmentation converging.
+
+```bash
+rustup target add wasm32-unknown-unknown
+cd wasm && cargo build --release --target wasm32-unknown-unknown
+# -> wasm/target/wasm32-unknown-unknown/release/fuzzy_c_means_wasm.wasm (~50 KB)
+```
+
+The browser has no system randomness, so initial memberships come from a seeded
+xorshift generator (uniform, then normalized per row, as in the CLI).
+
 ## Stack
 
-Rust · ndarray · ndarray-rand · image
+Rust · ndarray · ndarray-rand · image · WebAssembly
