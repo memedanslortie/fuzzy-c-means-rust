@@ -4,10 +4,26 @@ version = "0.1.0"
 edition = "2021"
 description = "Fuzzy C-Means clustering from scratch, applied to color image segmentation"
 
+[lib]
+name = "fuzzy_c_means"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fuzzy-c-means"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+# random initial memberships (ndarray-rand)
+rand = ["dep:ndarray-rand"]
+# command-line program: reads and writes images
+cli = ["rand", "dep:image"]
+
 [dependencies]
 ndarray = "0.17"
-ndarray-rand = "0.16"
-image = "0.25"
+ndarray-rand = { version = "0.16", optional = true }
+image = { version = "0.25", optional = true }
 
 [profile.release]
 opt-level = 3
